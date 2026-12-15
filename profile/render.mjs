@@ -495,7 +495,7 @@ async function renderStreak(mode) {
   const longestRange = st.longest ? `${formatDateShort(st.longestStart)} – ${formatDateShort(st.longestEnd)}` : "—";
   const currentRange = st.current ? `${formatDateShort(st.currentStart)} – ${formatDateShort(st.currentEnd)}` : "—";
 
-  const textUsed = `Contributions Sample data TOTAL CURRENT LONGEST days last 12 months ${ghData.calendar.total} ${st.current}d ${st.longest} ${longestRange} ${currentRange}`;
+  const textUsed = `Contributions Sample data TOTAL CURRENT LONGEST STREAK days last 12 months ${ghData.calendar.total} ${st.current}d ${st.longest} ${longestRange} ${currentRange}`;
   const fontCss = await fontFaceCss(textUsed);
 
   const padded = [...days];
