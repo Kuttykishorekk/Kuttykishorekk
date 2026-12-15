@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 const configPath = path.join(__dirname, "config.json");
 const dataPath = path.join(__dirname, "data", "github.json");
-const avatarPath = path.join(__dirname, "avatar.jpg");
+const avatarPath = path.join(__dirname, "avatar.png");
 const cardsDir = path.join(__dirname, "cards");
 const readmePath = path.join(repoRoot, "README.md");
 
@@ -168,85 +168,36 @@ const FONT_5X7 = {
   " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
 };
 
-// ---------- Avatar Grid (40x40) with Dual-Background Flood Fill ----------
-// Cleanly removes both the warm amber left wall and cool grey right wall
-// from the split portrait while keeping hair, face, and neckline sharp.
+// ---------- Avatar Grid (40x40) using transparent cutout alpha ----------
 async function loadAvatarGrid(size = 40) {
   const { data } = await sharp(avatarPath)
-    .resize(size, size, { fit: "cover", position: "attention" })
-    .removeAlpha()
+    .resize(size, size, { fit: "cover", position: "center" })
+    .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  const rgb = (x, y) => {
-    const i = (y * size + x) * 3;
-    return [data[i], data[i + 1], data[i + 2]];
-  };
   const luma = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
-
-  // Sample average color from left edge (warm wall) and right edge (cool grey wall)
-  const avg = (pts) => [
-    pts.reduce((s, p) => s + p[0], 0) / pts.length,
-    pts.reduce((s, p) => s + p[1], 0) / pts.length,
-    pts.reduce((s, p) => s + p[2], 0) / pts.length,
-  ];
-  const leftSamples = [];
-  const rightSamples = [];
-  for (let y = 0; y < Math.floor(size * 0.8); y++) {
-    leftSamples.push(rgb(0, y), rgb(1, y));
-    rightSamples.push(rgb(size - 1, y), rgb(size - 2, y));
-  }
-  const leftBg = avg(leftSamples);
-  const rightBg = avg(rightSamples);
-
   const isBg = new Uint8Array(size * size);
-  const visited = new Uint8Array(size * size);
-  const queue = [];
-
-  // Flood-fill from left side matching warm amber wall
-  for (let y = 0; y < Math.floor(size * 0.88); y++) queue.push([0, y, "L"]);
-  for (let x = 0; x < Math.floor(size * 0.45); x++) queue.push([x, 0, "L"]);
-
-  // Flood-fill from right side matching cool grey wall
-  for (let y = 0; y < Math.floor(size * 0.88); y++) queue.push([size - 1, y, "R"]);
-  for (let x = Math.floor(size * 0.6); x < size; x++) queue.push([x, 0, "R"]);
-
-  while (queue.length) {
-    const [x, y, side] = queue.shift();
-    if (x < 0 || x >= size || y < 0 || y >= size) continue;
-    const idx = y * size + x;
-    if (visited[idx]) continue;
-    const [r, g, b] = rgb(x, y);
-    const ref = side === "L" ? leftBg : rightBg;
-    const dist = Math.hypot(r - ref[0], g - ref[1], b - ref[2]);
-    const l = luma(r, g, b);
-
-    // Exclude face center, dark hair, and bright white t-shirt near the bottom
-    const inFaceZone = x >= 11 && x <= 29 && y >= 10 && y <= 31;
-    const matchesLeft = side === "L" && !inFaceZone && dist < 30 && r > g && g > b && l > 110 && l < 210 && y < size * 0.9;
-    const matchesRight = side === "R" && !inFaceZone && dist < 36 && Math.abs(r - b) < 16 && l > 85 && l < 195 && y < size * 0.9;
-
-    if (!matchesLeft && !matchesRight) continue;
-    visited[idx] = 1;
-    isBg[idx] = 1;
-    queue.push([x + 1, y, side], [x - 1, y, side], [x, y + 1, side], [x, y - 1, side]);
-  }
-
-  // Percentile contrast stretch on foreground pixels
-  const fgLumas = [];
   const rawLuma = new Float32Array(size * size);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const idx = y * size + x;
-      const [r, g, b] = rgb(x, y);
-      const l = luma(r, g, b);
-      rawLuma[idx] = l;
-      if (!isBg[idx]) fgLumas.push(l);
+  const fgLumas = [];
+
+  for (let i = 0; i < size * size; i++) {
+    const r = data[i * 4];
+    const g = data[i * 4 + 1];
+    const b = data[i * 4 + 2];
+    const a = data[i * 4 + 3];
+    const l = luma(r, g, b);
+    rawLuma[i] = l;
+    if (a < 90) {
+      isBg[i] = 1;
+    } else {
+      fgLumas.push(l);
     }
   }
+
   fgLumas.sort((a, b) => a - b);
   const pLow = fgLumas[Math.floor(fgLumas.length * 0.04)] ?? 0;
-  const pHigh = fgLumas[Math.floor(fgLumas.length * 0.95)] ?? 255;
+  const pHigh = fgLumas[Math.floor(fgLumas.length * 0.96)] ?? 255;
   const span = Math.max(1, pHigh - pLow);
 
   const grid = [];
@@ -452,9 +403,11 @@ ${avatarRects.join("\n")}
 
 ${nameRects.join("\n")}
 
-<line x1="434" y1="300" x2="1244" y2="300" stroke="${theme.border}" stroke-width="1"/>
-<text x="434" y="346" font-size="20" font-weight="700" fill="${theme.text}">${esc(subtitle)}</text>
-<text x="1244" y="345" text-anchor="end" font-size="14" fill="${theme.muted}">${esc(config.location)}</text>
+<text x="434" y="330" font-size="22" font-weight="700" fill="${theme.text}">${esc(subtitle)}</text>
+<g>
+  <rect x="434" y="355" width="10" height="10" rx="2.5" fill="${theme.squares[mode === "dark" ? 4 : 3]}"/>
+  <text x="454" y="365" font-size="15" fill="${theme.muted}">${esc(config.location)}</text>
+</g>
 `;
 
   return svgShell({ width: W, height: H, title: `${name} — ${subtitle}`, fontCss, theme, extraCss, body });
