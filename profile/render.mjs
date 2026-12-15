@@ -621,9 +621,17 @@ function pic(name, alt, width, href = null) {
   return href ? `<a href="${esc(href)}">${inner}</a>` : inner;
 }
 
+const bioBlock = config.bio?.length
+  ? `\n${config.bio.join("\n\n")}\n`
+  : "";
+
 const readme = `<div align="center">
 
 ${pic("header", `${config.headerName} — ${config.role}`, "100%")}
+
+</div>
+${bioBlock}
+<div align="center">
 
 ${pic("streak", "Contribution streak", "100%")}
 
