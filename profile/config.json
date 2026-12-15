@@ -1,0 +1,73 @@
+{
+  "username": "Kuttykishorekk",
+  "headerName": "KISHORE",
+  "role": "AI Engineer — LLMs, agents & full-stack",
+  "location": "Paris, France",
+  "about": [
+    {
+      "message": "building AI meeting intelligence pipelines at Apana AI",
+      "date": "today",
+      "branch": "HEAD → main"
+    },
+    {
+      "message": "designing agentic AI systems, LLMs & structured extraction",
+      "date": "now"
+    },
+    {
+      "message": "building practical AI tools, open-source & applied research",
+      "date": "ongoing"
+    },
+    {
+      "message": "MSc in Artificial Intelligence at EPITA Paris",
+      "date": "EPITA"
+    },
+    {
+      "message": "init: AI developer & full-stack engineer, Paris, France",
+      "date": "init"
+    }
+  ],
+  "links": [
+    {
+      "name": "Website",
+      "handle": "kishorekumarmourougane.tech",
+      "url": "https://kishorekumarmourougane.tech",
+      "icon": "globe"
+    },
+    {
+      "name": "GitHub",
+      "handle": "@Kuttykishorekk",
+      "url": "https://github.com/Kuttykishorekk",
+      "icon": "github"
+    },
+    {
+      "name": "LinkedIn",
+      "handle": "in/kishorekumar3251",
+      "url": "https://linkedin.com/in/kishorekumar3251",
+      "icon": "linkedin"
+    },
+    {
+      "name": "Email",
+      "handle": "epita.fr",
+      "url": "mailto:kishorekumar.mourougane@epita.fr",
+      "icon": "mail"
+    }
+  ],
+  "colors": {
+    "light": {
+      "card": "#FBF3EC",
+      "border": "#EAD3CC",
+      "text": "#1E0B0C",
+      "muted": "#7A5E5A",
+      "squares": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"],
+      "avatarShades": ["#F1E2DD", "#F7C6BF", "#F2A59D", "#EC7A70", "#E1141A", "#B81016", "#6D070B"]
+    },
+    "dark": {
+      "card": "#140A0B",
+      "border": "#2E1A1C",
+      "text": "#FBF3EC",
+      "muted": "#A98F8B",
+      "squares": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"],
+      "avatarShades": ["#24100F", "#470B0E", "#751015", "#A6141B", "#D91A22", "#F14D52", "#FF9A9C"]
+    }
+  }
+}
