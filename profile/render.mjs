@@ -650,7 +650,9 @@ function pic(name, alt, width, href = null) {
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/${name}-light.svg" />
   <img alt="${esc(alt)}" src="./profile/cards/${name}-light.svg" width="${width}" />
 </picture>`;
-  return href ? `<a href="${esc(href)}">${inner}</a>` : inner;
+  return href
+    ? `<a href="${esc(href)}">\n${inner}\n</a>`
+    : inner;
 }
 
 const readme = `<div align="center">
@@ -661,7 +663,9 @@ ${pic("about", "about — git log --graph", "100%")}
 
 ${pic("streak", "Contribution streak", "100%")}
 
+<p align="center">
 ${config.links.map((l, i) => pic(`link-${i}`, `${l.name} — ${l.handle}`, "23%", l.url)).join("\n")}
+</p>
 
 ${pic("footer", "git push origin main — Everything up-to-date", "100%")}
 
