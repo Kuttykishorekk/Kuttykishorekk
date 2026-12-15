@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -327,14 +328,18 @@ ${body}
 `;
 }
 
+function shortHash(text) {
+  return crypto.createHash("sha1").update(text).digest("hex").slice(0, 7);
+}
+
 // ---------- Card 1: Minimal Header (1280x420) ----------
 async function renderHeader(mode) {
   const theme = config.colors[mode];
   const W = 1280;
   const H = 420;
   const name = config.headerName.toUpperCase();
-  const subtitle = `${config.role} · ${config.location}`;
-  const fontCss = await fontFaceCss(`${name} @${config.username} ${subtitle}`);
+  const subtitle = config.role;
+  const fontCss = await fontFaceCss(`${name} @${config.username} ${subtitle} ${config.location}`);
 
   const avCell = 8;
   const avGap = 1;
@@ -448,10 +453,83 @@ ${avatarRects.join("\n")}
 ${nameRects.join("\n")}
 
 <line x1="434" y1="300" x2="1244" y2="300" stroke="${theme.border}" stroke-width="1"/>
-<text x="434" y="346" font-size="22" font-weight="700" fill="${theme.text}">${esc(subtitle)}</text>
+<text x="434" y="346" font-size="20" font-weight="700" fill="${theme.text}">${esc(subtitle)}</text>
+<text x="1244" y="345" text-anchor="end" font-size="14" fill="${theme.muted}">${esc(config.location)}</text>
 `;
 
   return svgShell({ width: W, height: H, title: `${name} — ${subtitle}`, fontCss, theme, extraCss, body });
+}
+
+// ---------- Card 2: About (git log --graph) ----------
+async function renderAbout(mode) {
+  const theme = config.colors[mode];
+  const W = 1280;
+  const commits = config.about || [];
+  const lineH = 44;
+  const startY = 98;
+  const H = startY + commits.length * lineH + 18;
+  const rowsText = commits
+    .map((c) => `${shortHash(c.message)} ${c.message} ${c.date} ${c.branch || ""}`)
+    .join(" ");
+  const fontCss = await fontFaceCss(`about git log --graph → ${rowsText}`);
+
+  const graphX = 48;
+  const accent = theme.squares[mode === "dark" ? 4 : 3];
+  const branchLineColor = theme.squares[3];
+
+  const extraCss = `
+@keyframes drawLine {
+  0% { stroke-dashoffset: 0; }
+  6% { stroke-dashoffset: 260; }
+  28% { stroke-dashoffset: 0; }
+  88% { stroke-dashoffset: 0; }
+  96% { stroke-dashoffset: 260; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes fadeRow {
+  0% { opacity: 1; transform: translateX(0); }
+  5% { opacity: 0; transform: translateX(-8px); }
+  16% { opacity: 1; transform: translateX(0); }
+  88% { opacity: 1; transform: translateX(0); }
+  95% { opacity: 0; transform: translateX(-8px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.branch { stroke-dasharray: 260; animation: drawLine 12s ease-in-out infinite; }
+.crow { animation: fadeRow 12s ease-in-out infinite; }
+`;
+
+  const rowSvg = commits
+    .map((c, i) => {
+      const y = startY + i * lineH;
+      const hash = shortHash(c.message);
+      const delay = (i * 0.2).toFixed(2);
+      const node =
+        i === 0
+          ? `<rect x="${graphX - 6.5}" y="${y - 6.5}" width="13" height="13" rx="3" fill="${theme.card}" stroke="${accent}" stroke-width="2.5"/>`
+          : `<rect x="${graphX - 6.5}" y="${y - 6.5}" width="13" height="13" rx="3" fill="${accent}"/>`;
+      const branchText = c.branch
+        ? `<text x="164" y="${y + 5}" font-size="14.5" font-weight="700" fill="${accent}">(${esc(c.branch)})</text>`
+        : "";
+      const msgX = c.branch ? 302 : 164;
+      return `<g class="crow" style="animation-delay:${delay}s">
+        ${node}
+        <text x="80" y="${y + 5}" font-size="14" fill="${theme.muted}">${hash}</text>
+        ${branchText}
+        <text x="${msgX}" y="${y + 5}" font-size="15" font-weight="700" fill="${theme.text}">${esc(c.message)}</text>
+        <text x="1240" y="${y + 5}" text-anchor="end" font-size="13.5" fill="${theme.muted}">${esc(c.date)}</text>
+      </g>`;
+    })
+    .join("\n");
+
+  const body = `
+<rect x="36" y="34" width="12" height="12" rx="3" fill="${accent}"/>
+<text x="60" y="45.5" font-size="17" font-weight="700" fill="${theme.text}">about</text>
+<text x="124" y="45" font-size="13.5" fill="${theme.muted}">git log --graph</text>
+<line class="branch" x1="${graphX}" y1="${startY}" x2="${graphX}" y2="${startY + (commits.length - 1) * lineH}" stroke="${branchLineColor}" stroke-width="2.5" stroke-linecap="round"/>
+${rowSvg}
+`;
+
+  return svgShell({ width: W, height: H, title: "about — git log --graph", fontCss, theme, extraCss, body });
 }
 
 // ---------- Card 2: Streak (1280x280) ----------
@@ -602,6 +680,7 @@ await fs.mkdir(cardsDir, { recursive: true });
 
 for (const mode of ["light", "dark"]) {
   await fs.writeFile(path.join(cardsDir, `header-${mode}.svg`), await renderHeader(mode));
+  await fs.writeFile(path.join(cardsDir, `about-${mode}.svg`), await renderAbout(mode));
   await fs.writeFile(path.join(cardsDir, `streak-${mode}.svg`), await renderStreak(mode));
   for (let i = 0; i < config.links.length; i++) {
     await fs.writeFile(
@@ -621,17 +700,11 @@ function pic(name, alt, width, href = null) {
   return href ? `<a href="${esc(href)}">${inner}</a>` : inner;
 }
 
-const bioBlock = config.bio?.length
-  ? `\n${config.bio.join("\n\n")}\n`
-  : "";
-
 const readme = `<div align="center">
 
 ${pic("header", `${config.headerName} — ${config.role}`, "100%")}
 
-</div>
-${bioBlock}
-<div align="center">
+${pic("about", "about — git log --graph", "100%")}
 
 ${pic("streak", "Contribution streak", "100%")}
 

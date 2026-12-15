@@ -3,18 +3,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/header-light.svg" />
-  <img alt="KISHORE — AI Developer" src="./profile/cards/header-dark.svg" width="100%" />
+  <img alt="KISHORE — AI Engineer — LLMs, agents &amp; full-stack" src="./profile/cards/header-dark.svg" width="100%" />
 </picture>
 
-</div>
-
-I'm an AI developer based in Paris, France, specializing in agentic AI systems, large language models (LLMs), and full-stack engineering.
-
-Currently, I build AI meeting intelligence pipelines and structured data extraction workflows at **Apana AI**. I hold a Master's degree in Artificial Intelligence from **EPITA Paris**.
-
-My work focuses on building practical AI tools, contributing to open-source, and sharing knowledge through applied research.
-
-<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./profile/cards/about-light.svg" />
+  <img alt="about — git log --graph" src="./profile/cards/about-dark.svg" width="100%" />
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg" />
