@@ -395,7 +395,7 @@ text { font-family: 'JetBrains Mono', monospace; }
 
 <g transform="translate(938, 102)">
   <text x="0" y="0" font-size="12" fill="#A98F8B">TOTAL</text>
-  <text x="0" y="30" font-size="28" font-weight="700" fill="#FBF3EC">6880</text>
+  <text x="0" y="30" font-size="28" font-weight="700" fill="#FBF3EC">6881</text>
   <text x="0" y="48" font-size="11" fill="#A98F8B">last 12 months</text>
 </g>
 <g transform="translate(1110, 102)">
