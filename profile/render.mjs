@@ -648,7 +648,7 @@ function pic(name, alt, width, href = null) {
   const inner = `<picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${name}-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/${name}-light.svg" />
-  <img alt="${esc(alt)}" src="./profile/cards/${name}-dark.svg" width="${width}" />
+  <img alt="${esc(alt)}" src="./profile/cards/${name}-light.svg" width="${width}" />
 </picture>`;
   return href ? `<a href="${esc(href)}">${inner}</a>` : inner;
 }
