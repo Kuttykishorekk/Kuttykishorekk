@@ -392,6 +392,7 @@ text { font-family: 'JetBrains Mono', monospace; }
 <rect x="868" y="128" width="13" height="13" rx="2.5" fill="#F08A80"/>
 <rect x="868" y="144" width="13" height="13" rx="2.5" fill="#9A0B10"/>
 <rect x="868" y="160" width="13" height="13" rx="2.5" fill="#F7C6BF"/>
+<rect x="868" y="176" width="13" height="13" rx="2.5" fill="#F1E2DD"/>
 
 <line x1="908" y1="84" x2="908" y2="232" stroke="#EAD3CC" stroke-width="1"/>
 
